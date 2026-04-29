@@ -1,0 +1,44 @@
+{
+  "name": "breach-point",
+  "version": "1.0.0",
+  "description": "Breach Point - Tactical FPS Prototype / 破点行动 - 原创战术FPS原型",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:web": "node server.js",
+    "dev": "node server.js",
+    "desktop": "set ELECTRON_RUN_AS_NODE=& electron .",
+    "dev:desktop": "set ELECTRON_RUN_AS_NODE=& electron .",
+    "check": "node scripts/check-syntax.js",
+    "kill-port": "node scripts/kill-port.js",
+    "build:win": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.breachpoint.app",
+    "productName": "破点行动 Breach Point",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "server.js",
+      "server/**/*",
+      "public/**/*",
+      "shared/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": null
+    }
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "socket.io": "^4.8.3",
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  }
+}

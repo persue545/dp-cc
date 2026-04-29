@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http: https: ws: wss:; font-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self';">
+  <title>破点行动 Breach Point</title>
+  <link rel="stylesheet" href="/css/hud.css">
+</head>
+<body>
+  <!-- Background -->
+  <div id="bgOverlay">
+    <canvas id="bgParticles"></canvas>
+    <div id="bgScanlines"></div>
+    <div id="bgVignette"></div>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- ====== MAIN MENU ====== -->
+  <div id="joinScreen">
+    <div id="joinContainer">
+      <div id="joinMain">
+        <div id="brandBlock">
+          <div id="brandBadge" data-i18n="menu.badge">// 原型</div>
+          <h1 id="brandTitle"><span data-i18n="menu.title">破点行动</span></h1>
+          <p id="brandSubtitle" data-i18n="menu.description">原创战术 FPS 原型</p>
+        </div>
+
+        <!-- Menu Buttons -->
+        <div id="menuButtons">
+          <button id="btnOffline" class="menuBtn btnPrimary" data-i18n="menu.start">开始离线练习</button>
+          <button id="btnJoin" class="menuBtn btnSecondary" data-i18n="menu.join">加入本地服务器</button>
+          <button id="btnSettings" class="menuBtn btnSecondary" data-i18n="menu.settings">设置</button>
+          <button id="btnControls" class="menuBtn btnSecondary" data-i18n="menu.controls">操作说明</button>
+          <button id="btnExit" class="menuBtn btnSecondary" data-i18n="menu.exit">退出</button>
+        </div>
+
+        <!-- Game Configuration Panel (shown after clicking Start/Join) -->
+        <div id="gameConfig" class="hidden">
+          <div class="fieldGroup">
+            <label data-i18n="menu.operatorName">代号</label>
+            <input type="text" id="nameInput" maxlength="20" placeholder="输入代号..." data-i18n-placeholder="menu.operatorName">
+          </div>
+          <div class="fieldGroup">
+            <label data-i18n="menu.faction">阵营</label>
+            <div id="teamSelector" class="cardRow">
+              <button class="teamCard" data-team="0">
+                <span class="teamIcon">&#9760;</span>
+                <span class="teamName" data-i18n="menu.attackers">进攻方</span>
+              </button>
+              <button class="teamCard active" data-team="auto">
+                <span class="teamIcon">&#8644;</span>
+                <span class="teamName" data-i18n="menu.auto">自动</span>
+              </button>
+              <button class="teamCard" data-team="1">
+                <span class="teamIcon">&#9876;</span>
+                <span class="teamName" data-i18n="menu.defenders">防守方</span>
+              </button>
+            </div>
+          </div>
+          <div class="fieldGroup">
+            <label data-i18n="menu.botCount">机器人数量</label>
+            <div id="botSelector" class="cardRow">
+              <button class="botCard" data-bots="0"><span>0</span><small data-i18n="menu.none">无</small></button>
+              <button class="botCard active" data-bots="4"><span>4</span><small data-i18n="menu.skirmish">小队</small></button>
+              <button class="botCard" data-bots="8"><span>8</span><small data-i18n="menu.full">满编</small></button>
+            </div>
+          </div>
+          <div class="fieldGroup">
+            <label data-i18n="menu.botDifficulty">机器人难度</label>
+            <div id="diffSelector" class="cardRow">
+              <button class="botCard" data-diff="easy"><span data-i18n="menu.easy">简单</span></button>
+              <button class="botCard active" data-diff="normal"><span data-i18n="menu.normal">普通</span></button>
+              <button class="botCard" data-diff="hard"><span data-i18n="menu.hard">困难</span></button>
+            </div>
+          </div>
+          <div id="configActions">
+            <button id="btnLaunch" class="btnPrimary" data-i18n="menu.start">开始离线练习</button>
+            <button id="btnBack" class="btnSecondary" data-i18n="settings.back">返回</button>
+          </div>
+        </div>
+
+        <!-- Settings Panel -->
+        <div id="settingsPanel" class="hidden">
+          <h2 data-i18n="settings.title">设置</h2>
+          <div class="fieldGroup">
+            <label data-i18n="settings.language">语言</label>
+            <div class="cardRow">
+              <button class="botCard langCard active" data-lang="zh-CN"><span>简体中文</span></button>
+              <button class="botCard langCard" data-lang="en-US"><span>English</span></button>
+            </div>
+          </div>
+          <div class="fieldGroup">
+            <label data-i18n="settings.nickname">昵称</label>
+            <input type="text" id="settingsNameInput" maxlength="20" placeholder="输入昵称...">
+          </div>
+          <div class="fieldGroup">
+            <label data-i18n="settings.sensitivity">鼠标灵敏度</label>
+            <input type="range" id="sensitivitySlider" min="0.5" max="5" step="0.1" value="2">
+            <span id="sensitivityValue">2.0</span>
+          </div>
+          <div class="fieldGroup">
+            <label data-i18n="settings.masterVolume">主音量</label>
+            <input type="range" id="masterVolumeSlider" min="0" max="100" value="50">
+          </div>
+          <div class="fieldGroup">
+            <label data-i18n="settings.sfxVolume">音效音量</label>
+            <input type="range" id="sfxVolumeSlider" min="0" max="100" value="70">
+          </div>
+          <div class="fieldGroup toggleGroup">
+            <label>
+              <input type="checkbox" id="muteToggle">
+              <span data-i18n="settings.mute">静音</span>
+            </label>
+          </div>
+          <div class="fieldGroup">
+            <label data-i18n="settings.quality">画质</label>
+            <div class="cardRow">
+              <button class="botCard qualityCard active" data-quality="low"><span data-i18n="settings.low">低</span></button>
+              <button class="botCard qualityCard" data-quality="medium"><span data-i18n="settings.medium">中</span></button>
+              <button class="botCard qualityCard" data-quality="high"><span data-i18n="settings.high">高</span></button>
+            </div>
+          </div>
+          <div class="fieldGroup">
+            <button id="btnFullscreen" class="btnSecondary" data-i18n="settings.fullscreenToggle">切换全屏</button>
+          </div>
+          <button id="btnSettingsBack" class="btnSecondary" data-i18n="settings.back">返回</button>
+        </div>
+
+        <!-- Controls Panel -->
+        <div id="controlsPanel" class="hidden">
+          <h2 data-i18n="menu.controls">操作说明</h2>
+          <div class="controlRow"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span data-i18n="menu.move">移动</span></div>
+          <div class="controlRow"><kbd>Mouse</kbd><span data-i18n="menu.look">观察 / 瞄准</span></div>
+          <div class="controlRow"><kbd>Mouse1</kbd><span data-i18n="menu.fire">射击</span></div>
+          <div class="controlRow"><kbd>Mouse2</kbd><span data-i18n="menu.scope">瞄准镜</span></div>
+          <div class="controlRow"><kbd>R</kbd><span data-i18n="menu.reload">换弹</span></div>
+          <div class="controlRow"><kbd>1</kbd><kbd>2</kbd><span data-i18n="menu.switchWeapon">切换武器</span></div>
+          <div class="controlRow"><kbd>Shift</kbd><span data-i18n="menu.sprint">冲刺</span></div>
+          <div class="controlRow"><kbd>Ctrl</kbd><span data-i18n="menu.crouch">蹲下</span></div>
+          <div class="controlRow"><kbd>Space</kbd><span data-i18n="menu.jump">跳跃</span></div>
+          <div class="controlRow"><kbd>E</kbd><span data-i18n="menu.plant">下包 / 拆包</span></div>
+          <div class="controlRow"><kbd>B</kbd><span data-i18n="menu.buyMenu">购买菜单</span></div>
+          <div class="controlRow"><kbd>Tab</kbd><span data-i18n="menu.scoreboard">计分板</span></div>
+          <div class="sidebarNote">
+            <p data-i18n="menu.clickLock">点击游戏窗口锁定鼠标</p>
+            <p data-i18n="menu.pressEsc">按 Esc 释放</p>
+          </div>
+          <button id="btnControlsBack" class="btnSecondary" data-i18n="settings.back">返回</button>
+        </div>
+
+        <div id="joinStatus"></div>
+        <div id="lanPanel" class="lanPanel hidden">
+          <div class="lanTitle" data-i18n="network.lanTitle">局域网联机</div>
+          <div id="lanAddress">--</div>
+          <button id="btnCopyLan" class="btnSecondary" data-i18n="network.copyLan">复制地址</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pointer Lock Prompt -->
+  <div id="lockPrompt" style="display:none" data-i18n="menu.clickLock">点击游戏窗口锁定鼠标</div>
+
+  <!-- ====== HUD TOP BAR ====== -->
+  <div id="hudTopBar">
+    <div id="hudTeamT" class="hudTeam">
+      <div class="hudTeamLabel" data-i18n="game.attackers">进攻方</div>
+      <div class="hudTeamScore" id="scoreT">0</div>
+      <div class="hudTeamAlive" id="aliveT">5 <span data-i18n="game.alive">存活</span></div>
+    </div>
+    <div id="hudCenter">
+      <div id="roundTimer">2:00</div>
+      <div id="roundPhase" data-i18n="game.buyPhase">购买阶段</div>
+    </div>
+    <div id="hudTeamCT" class="hudTeam">
+      <div class="hudTeamLabel" data-i18n="game.defenders">防守方</div>
+      <div class="hudTeamScore" id="scoreCT">0</div>
+      <div class="hudTeamAlive" id="aliveCT">5 <span data-i18n="game.alive">存活</span></div>
+    </div>
+  </div>
+
+  <!-- CROSSHAIR -->
+  <div id="crosshair">
+    <div class="ch-line ch-top"></div>
+    <div class="ch-line ch-bottom"></div>
+    <div class="ch-line ch-left"></div>
+    <div class="ch-line ch-right"></div>
+    <div class="ch-dot"></div>
+  </div>
+  <div id="hitmarker" class="hidden"></div>
+  <div id="damageDir" class="hidden"></div>
+
+  <!-- HEALTH / ARMOR / MONEY -->
+  <div id="hudBottomLeft">
+    <div id="moneyPanel">$800</div>
+    <div id="healthPanel">
+      <div id="healthBar"><div id="healthFill"></div></div>
+      <div id="healthText">100</div>
+      <div class="hudIcon">+</div>
+      <div id="armorBar"><div id="armorFill"></div></div>
+      <div id="armorText">0</div>
+    </div>
+  </div>
+
+  <!-- AMMO / WEAPON -->
+  <div id="hudBottomRight">
+    <div id="weaponName">B-9 SIDEARM</div>
+    <div id="ammoPanel">
+      <span id="ammoCurrent">20</span>
+      <span id="ammoReserve">/ 120</span>
+    </div>
+    <div id="bombIndicator" class="hidden">
+      <div class="bombDot"></div> <span data-i18n="game.bombCarried">携带炸弹</span>
+    </div>
+  </div>
+
+  <!-- KILL FEED -->
+  <div id="killFeed"></div>
+
+  <!-- MINIMAP -->
+  <canvas id="minimap" width="160" height="160"></canvas>
+
+  <!-- BUY MENU -->
+  <div id="buyMenu" class="hidden">
+    <div id="buyMenuTabs">
+      <button class="buyTab active" data-cat="pistols" data-i18n="buy.pistols">手枪</button>
+      <button class="buyTab" data-cat="rifles" data-i18n="buy.rifles">步枪</button>
+      <button class="buyTab" data-cat="smgs" data-i18n="buy.smgs">冲锋枪</button>
+      <button class="buyTab" data-cat="heavy" data-i18n="buy.heavy">重型</button>
+      <button class="buyTab" data-cat="equipment" data-i18n="buy.equipment">装备</button>
+    </div>
+    <div id="buyMenuGrid"></div>
+    <div id="buyMenuHint" data-i18n="game.pressB">按 B 关闭</div>
+  </div>
+
+  <!-- DEATH SCREEN -->
+  <div id="deathScreen" class="hidden">
+    <div id="deathText" data-i18n="game.eliminated">已阵亡</div>
+    <div id="deathInfo"></div>
+    <div id="deathHint" data-i18n="game.spectating">观战中</div>
+  </div>
+
+  <!-- SCOREBOARD -->
+  <div id="scoreboard" class="hidden">
+    <div id="scoreboardContent"></div>
+  </div>
+
+  <!-- ROUND RESULT -->
+  <div id="roundResult" class="hidden">
+    <div id="roundResultText"></div>
+  </div>
+
+  <!-- BOMB INFO -->
+  <div id="bombInfo" class="hidden">
+    <div id="bombTimer">40.0s</div>
+    <div id="bombStatus" data-i18n="game.bombPlanted">炸弹已安放</div>
+  </div>
+
+  <!-- ACTION PROGRESS -->
+  <div id="actionProgress" class="hidden">
+    <div id="actionProgressBar"><div id="actionProgressFill"></div></div>
+    <div id="actionProgressText">PLANTING...</div>
+  </div>
+
+  <!-- SCOPE OVERLAY -->
+  <div id="scopeOverlay" class="hidden"></div>
+
+  <!-- DAMAGE VIGNETTE -->
+  <div id="damageVignette" class="hidden"></div>
+
+  <!-- Import Map -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/modules/three.module.js"
+    }
+  }
+  </script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/i18n.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
